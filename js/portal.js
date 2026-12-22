@@ -29,7 +29,7 @@
   }
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-  var state = { user: null, profile: null, tab: 'week', weekStart: mondayOf(new Date()), athlete: null, athleteWeek: mondayOf(new Date()) };
+  var state = { user: null, profile: null, tab: 'week', weekStart: mondayOf(new Date()), athlete: null, athleteWeek: mondayOf(new Date()), openRows: {} };
 
   /* ---------- auth ---------- */
   function renderAuth(mode, msg) {
@@ -87,8 +87,8 @@
        ['5K', V.fmtTime(V.raceSeconds(vdot, 5000))], ['10K', V.fmtTime(V.raceSeconds(vdot, 10000))], ['Half marathon', V.fmtTime(V.raceSeconds(vdot, 21097.5))]]
       .map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div>' + (V.inTable(vdot) ? '' : '<p class="muted" style="margin:8px 0 0">Estimated: the pace table covers VDOT 30 to 85.</p>');
   }
-  function calcView(currentVdot) {
-    return '<h1>Paces</h1>' +
+  function calcView(currentVdot, noTitle) {
+    return (noTitle ? '' : '<h1>Paces</h1>') +
       (currentVdot ? '<div class="panel"><h2>Your coach set VDOT ' + esc(currentVdot) + '</h2>' + pacesHtml(Number(currentVdot)) + '</div>' : '') +
       '<div class="panel"><h2>Calculate from a race time</h2><p class="muted">Use a recent, all-out race or time trial.</p>' +
       '<form class="grid3" id="calc"><label>Distance<select name="d"><option value="5000">5K</option><option value="10000">10K</option><option value="21097.5">Half marathon</option><option value="42195">Marathon</option><option value="3000">3K</option></select></label>' +
@@ -163,26 +163,6 @@
     return bits.join(' | ');
   }
   var NO_LOG_TYPES = { strength: 1, rest: 1, cross: 1 };
-  async function weeksSummary(athleteId, endMonday) {
-    var from = addDays(endMonday, -21), to = addDays(endMonday, 6);
-    var q = await Promise.all([
-      sb.from('plan_sessions').select('id,session_date,session_type,target_km').eq('athlete_id', athleteId).gte('session_date', iso(from)).lte('session_date', iso(to)),
-      sb.from('session_logs').select('plan_session_id,log_date,distance_km').eq('athlete_id', athleteId).gte('log_date', iso(from)).lte('log_date', iso(to))]);
-    var ps = q[0].data || [], ls = q[1].data || [], rows = '';
-    for (var i = 0; i < 4; i++) {
-      var a = iso(addDays(from, 7 * i)), b = iso(addDays(from, 7 * i + 6));
-      var wp = ps.filter(function (x) { return x.session_date >= a && x.session_date <= b; });
-      var wl = ls.filter(function (x) { return x.log_date >= a && x.log_date <= b; });
-      var plannedKm = wp.reduce(function (t, x) { return t + Number(x.target_km || 0); }, 0);
-      var loggedKm = wl.reduce(function (t, x) { return t + Number(x.distance_km); }, 0);
-      var runs = wp.filter(function (x) { return !NO_LOG_TYPES[x.session_type] && Number(x.target_km) > 0; });
-      var done = runs.filter(function (x) { return wl.some(function (l) { return l.plan_session_id === x.id; }); }).length;
-      var pct = plannedKm > 0 ? Math.round(loggedKm / plannedKm * 100) : null;
-      rows += '<tr><td data-label="Week of">' + fmtDay(addDays(from, 7 * i)) + '</td><td data-label="Planned">' + plannedKm.toFixed(1) + ' km</td><td data-label="Logged">' + loggedKm.toFixed(1) + ' km</td>' +
-        '<td data-label="Done">' + (pct == null ? '-' : '<span class="bar"><i style="width:' + Math.min(pct, 100) + '%"></i></span> ' + pct + '%') + '</td><td data-label="Runs done">' + done + ' of ' + runs.length + '</td></tr>';
-    }
-    return '<h2>Planned vs logged, last 4 weeks</h2><div class="tablewrap"><table><thead><tr><th>Week of</th><th>Planned</th><th>Logged</th><th>Done</th><th>Runs done</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
   function checkinHtml(c, cm, who) {
     var low = c.sleep <= 2 || c.energy <= 2 || c.mood <= 2 || c.soreness >= 4;
     return '<div class="panel"><h3 style="margin:0 0 6px">Week of ' + fmtDay(parseISO(c.week_start)) + (low ? ' <span class="chip flag">Check</span>' : '') + '</h3>' +
@@ -290,19 +270,36 @@
   }
   function sessionRow(o) {
     var open = !!state.openRows[o.key], n = o.comments || 0;
-    var tick = o.tick === 'none' ? '<span></span>' :
+    var tick = o.tick === 'none' ? '<span></span>' : o.fixed ? '<span class="jd-tick jd-fixed" role="img" aria-label="' + (o.tick === 'done' ? 'Done' : 'Not done') + '"' + (o.tick === 'done' ? ' data-on' : '') + '>' + (o.tick === 'done' ? '✓' : '') + '</span>' :
       '<button class="jd-tick" aria-pressed="' + (o.tick === 'done') + '" aria-label="' + esc((o.tick === 'done' ? 'Done, ' : 'Not done, ') + o.day + ': ' + o.title + (o.strength ? (o.tick === 'done' ? '. Undo' : '. Mark done') : o.tick === 'done' ? '. Show the run' : '. Log it')) + '"' +
       (o.strength ? ' data-done="' + esc(o.id) + '" data-to="' + (o.tick === 'done' ? '' : '1') + '"' : o.tick === 'done' ? ' data-toggle="' + esc(o.key) + '"' : ' data-log="' + esc(o.id) + '" data-date="' + o.date + '"') + '>' + (o.tick === 'done' ? '✓' : '') + '</button>';
     var target = o.targets.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-    var inner = '<b>' + esc(o.title) + '</b>' + (target ? '<span class="jd-target">' + target + '</span>' : '');
+    var inner = '<b>' + esc(o.title) + '</b>' + (target || o.warn ? '<span class="jd-target">' + (o.warn ? '<span class="jd-warn">' + o.warn + '</span>' : '') + target + '</span>' : '');
     var more = o.detail ? '<span class="jd-more">' + (n ? n + (n === 1 ? ' comment' : ' comments') : 'Details') + '</span>' : '';
     return '<li class="jd-item' + (o.today ? ' jd-istoday' : '') + (open ? ' jd-isopen' : '') + '"><div class="jd-row' + (o.today ? ' jd-today' : '') + (o.quiet ? ' jd-quiet' : '') + '">' + tick +
       '<span class="jd-day">' + o.day + '<small>' + o.num + '</small></span>' +
       (o.detail ? '<button class="jd-open" aria-expanded="' + open + '" data-toggle="' + esc(o.key) + '">' + inner + more + '</button>' : '<span class="jd-open">' + inner + '</span>') + '</div>' +
       (o.detail ? '<div class="jd-detail"' + (open ? '' : ' hidden') + '>' + o.detail + '</div>' : '') + '</li>';
   }
+  function bindRows() {
+    app.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.onclick = function () {
+        var li = b.closest('.jd-item'), open = !state.openRows[b.dataset.toggle];
+        state.openRows[b.dataset.toggle] = open;
+        li.classList.toggle('jd-isopen', open); $('.jd-detail', li).hidden = !open; $('.jd-open', li).setAttribute('aria-expanded', open);
+      };
+    });
+  }
+  // the plain band for coach pages: a title, a line under it and one key number
+  function titleBand(o) {
+    return '<section class="jd-band"><div class="jd-in">' + (o.back || '') + '<div class="jd-band-row"><div class="jd-lead"><p class="jd-kicker">' + esc(o.kicker) + '</p><h1 class="jd-title">' + esc(o.title) + '</h1><p class="jd-sub">' + esc(o.sub) + '</p></div>' +
+      (o.hero == null ? '' : '<div class="jd-hero">' + esc(o.hero) + '<small>' + esc(o.unit) + '</small></div>') + '</div>' + (o.lane || '') + '</div></section>';
+  }
+  function foldPanel(key, title, html) {   // a form that stays tucked away until it is needed
+    return '<details class="jd-fold" data-fold="' + key + '"' + (state.openRows['f' + key] ? ' open' : '') + '><summary>' + title + '</summary><div class="jd-foldin">' + html + '</div></details>';
+  }
   // planned km as outlined bars, filled with what was run: the last 4 weeks and the next 2
-  async function weekBars(athleteId, ws, paces) {
+  async function weekBars(athleteId, ws, paces, who) {
     var from = addDays(ws, -21), to = addDays(ws, 20);
     var q = await Promise.all([
       sb.from('plan_sessions').select('*').eq('athlete_id', athleteId).gte('session_date', iso(from)).lte('session_date', iso(to)),
@@ -331,7 +328,7 @@
     weeks.forEach(function (w) { addSplit(all, w.km); });
     return '<h2>Weekly km</h2><div class="jd-panel"><div class="jd-bars" role="list">' + bars + '</div>' +
       (sumKm(weeks, 'done') ? '<div class="jd-legend">' + I.LETTERS.filter(function (z) { return all[z] > 0; }).map(function (z) { return '<span><s class="jd-' + z.toLowerCase() + '"></s>' + { E: 'E easy', M: 'M tempo', T: 'T threshold', I: 'I interval', R: 'R repetition' }[z] + '</span>'; }).join('') + '</div>' : '') +
-      '<p class="muted">Outline is the plan, fill is what you ran, split by the session you logged it against. Runs done are under each date.' + (lp ? ' Four weeks to ' + fmtDay(addDays(ws, 6)) + ': ' + kmText(ld) + ' of ' + kmText(lp) + ' km (' + Math.round(ld / lp * 100) + '%), ' + sumKm(last, 'ran') + ' of ' + sumKm(last, 'runs') + ' runs.' : '') + '</p></div>';
+      '<p class="muted">Outline is the plan, fill is what ' + (who ? 'was run' : 'you ran') + ', split by the session it was logged against. Runs done are under each date.' + (lp ? ' Four weeks to ' + fmtDay(addDays(ws, 6)) + ': ' + kmText(ld) + ' of ' + kmText(lp) + ' km (' + Math.round(ld / lp * 100) + '%), ' + sumKm(last, 'ran') + ' of ' + sumKm(last, 'runs') + ' runs.' : '') + '</p></div>';
   }
 
   async function athleteWeek() {
@@ -341,7 +338,6 @@
       sb.from('session_logs').select('*').eq('athlete_id', uid).gte('log_date', iso(ws)).lte('log_date', iso(we)).order('log_date'),
       loadComments(uid), weekBars(uid, ws, paces)]);
     var cm = q[2], bars = q[3], sessions = q[0].data || [], logs = q[1].data || [], today = iso(new Date()), rows = '', ticks = await loadDone(sessions);
-    if (!state.openRows) state.openRows = {};
     for (var i = 0; i < 7; i++) {
       var d = addDays(ws, i), key = iso(d), base = { day: DOW[i], num: d.getDate(), date: key, today: key === today };
       var items = sessions.filter(function (s) { return s.session_date === key; }).map(function (s) {
@@ -379,13 +375,7 @@
         athleteWeek();
       };
     });
-    app.querySelectorAll('[data-toggle]').forEach(function (b) {
-      b.onclick = function () {
-        var li = b.closest('.jd-item'), open = !state.openRows[b.dataset.toggle];
-        state.openRows[b.dataset.toggle] = open;
-        li.classList.toggle('jd-isopen', open); $('.jd-detail', li).hidden = !open; $('.jd-open', li).setAttribute('aria-expanded', open);
-      };
-    });
+    bindRows();
     app.querySelectorAll('[data-log]').forEach(function (b) {
       b.onclick = function () { state.tab = 'log'; state.prefill = { plan_session_id: b.dataset.log, date: b.dataset.date }; route(); };
     });
@@ -455,7 +445,8 @@
         (e.background ? '<p style="white-space:pre-wrap">' + esc(e.background) + '</p>' : '') +
         '<div class="row" style="justify-content:flex-start"><button class="btn small ' + (e.handled ? 'ghost' : '') + '" data-handled="' + esc(e.id) + '" data-to="' + (e.handled ? 'false' : 'true') + '">' + (e.handled ? 'Mark as new' : 'Mark as handled') + '</button><button class="link" data-delenq="' + esc(e.id) + '">Delete</button></div></div>';
     }).join('');
-    shell(COACH_TABS, '<h1>Enquiries</h1>' + dbError(r.error) + (list.length ? '<p class="muted">' + fresh + ' new</p>' + cards : '<p class="empty">No enquiries yet. They appear here when someone uses the form on your site.</p>'));
+    shell(COACH_TABS, dbError(r.error) + (cards || '<p class="empty">No enquiries yet. They appear here when someone uses the form on your site.</p>'),
+      titleBand({ kicker: 'Coach', title: 'Enquiries', sub: list.length + (list.length === 1 ? ' enquiry' : ' enquiries') + ' from your website.', hero: fresh, unit: 'new' }));
     app.querySelectorAll('[data-handled]').forEach(function (b) {
       b.onclick = async function () {
         var u = await sb.from('enquiries').update({ handled: b.dataset.to === 'true' }).eq('id', b.dataset.handled);
@@ -482,6 +473,7 @@
       checks = cr.data || [];
     }
     var wk = iso(addDays(new Date(), -7));
+    var toCheck = 0, ranCount = 0, myCount = 0;
     var rows = athletes.map(function (a) {
       var mine = logs.filter(function (l) { return l.athlete_id === a.id; });
       var last = mine.reduce(function (m, l) { return l.log_date > m ? l.log_date : m; }, '');
@@ -490,9 +482,13 @@
       var lastChk = checks.filter(function (c) { return c.athlete_id === a.id; })[0];
       var lowChk = lastChk && lastChk.week_start >= iso(addDays(new Date(), -14)) && (lastChk.sleep <= 2 || lastChk.energy <= 2 || lastChk.mood <= 2 || lastChk.soreness >= 4);
       var mine_ = a.coach_id === state.user.id;
-      return '<tr><td data-label="Athlete">' + (mine_ ? '<button class="link" data-open="' + esc(a.id) + '">' + esc(a.full_name || a.email) + '</button>' : esc(a.full_name || a.email)) + '<div class="muted">' + esc(a.email || '') + '</div></td>' +
-        '<td data-label="VDOT">' + (a.vdot ? esc(a.vdot) : '-') + '</td><td data-label="Last run">' + (last ? fmtDay(parseISO(last)) : 'No runs') + '</td><td data-label="Last 7 days">' + km.toFixed(1) + ' km</td><td data-label="Check-in">' + (lastChk ? fmtDay(parseISO(lastChk.week_start)) : '-') + '</td>' +
-        '<td data-label="">' + (flag ? '<span class="chip flag">Niggle 4+</span>' : '') + (lowChk ? '<span class="chip flag">Check-in low</span>' : '') + (mine_ ? '' : '<button class="btn small" data-claim="' + esc(a.id) + '">Add to my athletes</button>') + '</td></tr>';
+      if (mine_ && (flag || lowChk)) toCheck++;
+      if (mine_) myCount++;
+      if (km > 0) ranCount++;
+      var facts = [a.vdot ? 'VDOT ' + a.vdot : 'No VDOT set', last ? 'Last run ' + fmtDay(parseISO(last)) : 'No runs in 2 weeks', kmText(km) + ' km in 7 days', lastChk ? 'Check-in ' + fmtDay(parseISO(lastChk.week_start)) : 'No check-in'];
+      var inner = '<span class="jd-who"><b>' + esc(a.full_name || a.email) + '</b><small>' + esc(a.email || '') + '</small></span><span class="jd-target">' + facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</span>' +
+        (flag || lowChk ? '<span class="jd-flags">' + (flag ? '<span class="chip flag">Niggle 4+</span>' : '') + (lowChk ? '<span class="chip flag">Check-in low</span>' : '') + '</span>' : '');
+      return '<li class="jd-item">' + (mine_ ? '<button class="jd-ath" data-open="' + esc(a.id) + '">' + inner + '<span class="jd-more">Open</span></button>' : '<div class="jd-ath">' + inner + '<button class="jd-btn jd-btn-ghost" data-claim="' + esc(a.id) + '">Add to my athletes</button></div>') + '</li>';
     }).join('');
     var sessionBad = false;
     if (!athletes.length && !r.error) {   // an empty list with no error can mean the login has gone stale: check we can still read our own profile
@@ -500,9 +496,10 @@
       sessionBad = !!(me.error || !me.data || me.data.role !== 'coach');
       if (sessionBad) { try { await sb.auth.refreshSession(); } catch (x) {} }
     }
-    shell(COACH_TABS, '<h1>Athletes</h1>' + dbError(r.error) + (sessionBad ? '<div class="notice"><strong>Your login may have expired.</strong> The athlete list could not be loaded. Tap Try again, and if it is still empty, log out and log back in.<div style="margin-top:10px"><button class="btn small" id="retry">Try again</button> <button class="btn small ghost" id="relog">Log out</button></div></div>' : '') + (athletes.length ?
-      '<div class="tablewrap"><table><thead><tr><th>Athlete</th><th>VDOT</th><th>Last run</th><th>Last 7 days</th><th>Check-in</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
-      (sessionBad ? '' : '<p class="empty">No athletes yet. Ask athletes to create an account on this page, then add them here.</p><p style="text-align:center"><button class="btn small ghost" id="retry">Refresh</button></p>')));
+    shell(COACH_TABS, dbError(r.error) + (sessionBad ? '<div class="notice"><strong>Your login may have expired.</strong> The athlete list could not be loaded. Tap Try again, and if it is still empty, log out and log back in.<div style="margin-top:10px"><button class="btn small" id="retry">Try again</button> <button class="btn small ghost" id="relog">Log out</button></div></div>' : '') + (athletes.length ?
+      '<ul class="jd-rows">' + rows + '</ul>' :
+      (sessionBad ? '' : '<p class="empty">No athletes yet. Ask athletes to create an account on this page, then add them here.</p><p style="text-align:center"><button class="btn small ghost" id="retry">Refresh</button></p>')),
+      titleBand({ kicker: 'Coach', title: 'Athletes', sub: myCount + (myCount === 1 ? ' athlete. ' : ' athletes. ') + ranCount + ' ran in the last 7 days.', hero: athletes.length ? toCheck : null, unit: 'to check' }));
     if ($('#retry')) $('#retry').onclick = coachAthletes;
     if ($('#relog')) $('#relog').onclick = function () { sb.auth.signOut(); };
     app.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { state.athlete = athletes.find(function (a) { return a.id === b.dataset.open; }); state.athleteWeek = mondayOf(new Date()); coachAthlete(); }; });
@@ -519,36 +516,59 @@
     var q = await Promise.all([
       sb.from('plan_sessions').select('*').eq('athlete_id', a.id).gte('session_date', iso(ws)).lte('session_date', iso(we)).order('session_date'),
       sb.from('session_logs').select('*').eq('athlete_id', a.id).order('log_date', { ascending: false }).limit(120),
-      loadComments(a.id), weeksSummary(a.id, ws),
+      loadComments(a.id), weekBars(a.id, ws, a.vdot ? V.paces(Number(a.vdot)) : null, true),
       sb.from('checkins').select('*').eq('athlete_id', a.id).order('week_start', { ascending: false }).limit(6)]);
-    var sessions = q[0].data || [], allLogs = q[1].data || [], logs = allLogs.slice(0, 20), cm = q[2], summary = q[3], checks = q[4].data || [], ticks = await loadDone(sessions);
+    var sessions = q[0].data || [], allLogs = q[1].data || [], logs = allLogs.slice(0, 20), cm = q[2], bars = q[3], paces = a.vdot ? V.paces(Number(a.vdot)) : null, checks = q[4].data || [], ticks = await loadDone(sessions);
     var who = (a.full_name || 'Athlete').split(' ')[0], todayIso = iso(new Date());
-    var planned = sessions.reduce(function (s, x) { return s + Number(x.target_km || 0); }, 0);
-    function loggedCell(s) {
-      var l = allLogs.filter(function (x) { return x.plan_session_id === s.id; })[0];
-      if (l) return '<span class="chip done">Done</span>' + logSummary(l);
-      if (ticks.ids[s.id]) return '<span class="chip done">Done</span>';
-      return (!NO_LOG_TYPES[s.session_type] && s.session_date < todayIso && Number(s.target_km) > 0) ? '<span class="muted">Not logged</span>' : '';
+    var weekLogs = allLogs.filter(function (l) { return l.log_date >= iso(ws) && l.log_date <= iso(we); });
+    var byPlan = {}; allLogs.forEach(function (l) { if (l.plan_session_id) byPlan[l.plan_session_id] = l; });
+    var planned = sumKm(sessions, 'target_km'), runs = sessions.filter(isRun), gym = sessions.filter(function (s) { return s.session_type === 'strength'; }), thisWeek = iso(ws) === iso(mondayOf(new Date())), rows = '';
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(ws, i), key = iso(d), base = { day: DOW[i], num: d.getDate(), date: key, today: key === todayIso, fixed: true };
+      var items = sessions.filter(function (s) { return s.session_date === key; }).map(function (s) {
+        var l = byPlan[s.id], done = l || ticks.ids[s.id], strength = s.session_type === 'strength' && ticks.ready;
+        return { key: 'c' + s.id, title: s.title, tick: done ? 'done' : isRun(s) || strength ? 'todo' : 'none', targets: I.targets(s, paces), quiet: s.session_type === 'rest', comments: l ? (cm.log[l.id] || []).length : 0,
+          warn: !done && isRun(s) && key < todayIso && Number(s.target_km) > 0 ? 'Not logged' : '',
+          detail: '<p class="jd-facts">' + esc([TYPES[s.session_type] || s.session_type, s.target_km ? kmText(Number(s.target_km)) + ' km' : ''].filter(Boolean).join(' · ')) + '</p>' + (s.description ? '<p class="jd-desc">' + esc(s.description) + '</p>' : '') +
+            (l ? '<p class="jd-logged"><span class="ok">✓ Logged</span> ' + logSummary(l) + '</p>' + (l.notes ? '<p class="jd-desc">' + esc(l.notes) + '</p>' : '') + cmtHtml(cm.log[l.id], 'log', l.id, who) : '') +
+            '<div class="jd-row-wrap jd-tools">' + garminBtn(s) + '<button class="link" data-delsess="' + esc(s.id) + '">Delete session</button></div>' };
+      });
+      weekLogs.filter(function (l) { return l.log_date === key && !sessions.some(function (s) { return s.id === l.plan_session_id; }); }).forEach(function (l) {
+        items.push({ key: 'x' + l.id, title: 'Extra run, ' + kmText(Number(l.distance_km)) + ' km', tick: 'done', targets: [pacePerKm(Number(l.distance_km), l.duration_sec)], comments: (cm.log[l.id] || []).length,
+          detail: '<p class="jd-logged"><span class="ok">✓ Logged</span> ' + esc(V.fmtTime(l.duration_sec)) + ' | ' + logSummary(l, true) + '</p>' + (l.notes ? '<p class="jd-desc">' + esc(l.notes) + '</p>' : '') + cmtHtml(cm.log[l.id], 'log', l.id, who) });
+      });
+      if (!items.length) items.push({ key: 'n' + key, title: 'Nothing planned', tick: 'none', targets: [], quiet: true, detail: '' });
+      rows += items.map(function (o) { return sessionRow(Object.assign({}, base, o)); }).join('');
     }
-    var list = sessions.map(function (s) {
-      return '<tr><td data-label="Day">' + DOW[(parseISO(s.session_date).getDay() + 6) % 7] + ' ' + fmtDay(parseISO(s.session_date)) + '</td><td data-label="Session"><span class="chip">' + esc(TYPES[s.session_type] || s.session_type) + '</span>' + esc(s.title) + '<div class="muted" style="white-space:pre-wrap">' + esc(s.description || '') + '</div></td><td data-label="km">' + esc(s.target_km || '') + '</td><td data-label="Logged">' + loggedCell(s) + '</td><td data-label="">' + garminBtn(s) + ' <button class="link" data-delsess="' + esc(s.id) + '">Delete</button></td></tr>';
-    }).join('');
+    var tally = (runs.length ? runs.filter(function (s) { return byPlan[s.id]; }).length + ' of ' + runs.length + ' runs done.' : 'No runs planned.') +
+      (gym.length && ticks.ready ? ' ' + gym.filter(function (s) { return ticks.ids[s.id] || byPlan[s.id]; }).length + ' of ' + gym.length + ' strength done.' : '');
     shell(COACH_TABS,
-      '<p><button class="link" id="back">Back to athletes</button></p><h1>' + esc(a.full_name || a.email) + '</h1>' + dbError(q[0].error || q[1].error) +
-      '<div class="panel"><form class="row" id="vdotf"><label>VDOT<input name="v" type="number" step="0.1" min="20" max="90" value="' + esc(a.vdot || '') + '" style="max-width:9ch"></label><button class="btn small" type="submit">Save VDOT</button><span id="vmsg" class="muted"></span></form>' + (a.vdot ? '<div style="margin-top:14px">' + pacesHtml(Number(a.vdot)) + '</div>' : '') + '</div>' +
-      '<h2>Plan: ' + fmtWeek(ws) + '</h2><div class="weeknav"><button class="btn small ghost" id="prev">Previous</button><button class="btn small ghost" id="next">Next</button><button class="btn small ghost" id="copyprev">Copy previous week here</button><span class="muted">Planned ' + planned.toFixed(1) + ' km</span></div>' +
-      (sessions.length ? '<div class="tablewrap"><table><thead><tr><th>Day</th><th>Session</th><th>km</th><th>Logged</th><th></th></tr></thead><tbody>' + list + '</tbody></table></div>' : '<p class="empty">No sessions this week.</p>') +
-      '<div class="panel" style="margin-top:20px"><h2>Add a session</h2><form class="stack" id="addf"><div class="grid3"><label>Date<input type="date" name="date" required value="' + iso(ws) + '"></label>' +
-      '<label>Type<select name="type">' + Object.keys(TYPES).map(function (k) { return '<option value="' + k + '">' + TYPES[k] + '</option>'; }).join('') + '</select></label>' +
-      '<label>Target km<input type="number" name="km" step="0.1" min="0" max="200"></label></div>' +
-      '<label>Title<input name="title" required placeholder="3 x 6 min at T, 2 min jog"></label>' +
-      '<label>Details<textarea name="desc" placeholder="Warm-up, paces, notes"></textarea></label><div id="addmsg"></div><div><button class="btn" type="submit">Add session</button></div></form></div>' +
-      '<div class="panel"><h2>Load a template plan</h2><p class="muted">Adds every session from a saved plan to this athlete\'s calendar. Pick the Monday that starts Week 1.</p>' +
-      '<form class="stack" id="tplf"><div class="grid2"><label>Template<select name="tpl"><option value="">Loading</option></select></label>' +
-      '<label>Week 1 starts (a Monday)<input type="date" name="start" required value="' + iso(mondayOf(new Date())) + '"></label></div><label class="check"><input type="checkbox" name="replace"> Replace this athlete\'s existing planned sessions from the start date onward</label><div id="tplmsg"></div><div><button class="btn" type="submit">Load plan</button></div></form></div>' +
-      summary +
+      dbError(q[0].error || q[1].error) +
+      '<div class="jd-weekhead"><h2>' + (thisWeek ? 'This week' : 'Week') + ', ' + fmtWeek(ws) + '</h2><div class="jd-weeknav"><button class="jd-btn jd-btn-ghost" id="prev">Previous</button><button class="jd-btn jd-btn-ghost" id="thisweek"' + (thisWeek ? ' disabled' : '') + '>This week</button><button class="jd-btn jd-btn-ghost" id="next">Next</button></div></div>' +
+      '<ul class="jd-rows">' + rows + '</ul>' +
+      '<div class="jd-folds">' +
+      foldPanel('add', 'Add a session', '<form class="stack" id="addf"><div class="grid3"><label>Date<input type="date" name="date" required value="' + iso(ws) + '"></label>' +
+        '<label>Type<select name="type">' + Object.keys(TYPES).map(function (k) { return '<option value="' + k + '">' + TYPES[k] + '</option>'; }).join('') + '</select></label>' +
+        '<label>Target km<input type="number" name="km" step="0.1" min="0" max="200"></label></div>' +
+        '<label>Title<input name="title" required placeholder="3 x 6 min at T, 2 min jog"></label>' +
+        '<label>Details<textarea name="desc" placeholder="Warm-up, paces, notes"></textarea></label><div id="addmsg"></div><div><button class="btn" type="submit">Add session</button></div></form>') +
+      foldPanel('tpl', 'Load a template or copy a week', '<div class="jd-copy"><button class="jd-btn jd-btn-ghost" id="copyprev">Copy previous week here</button></div><p class="muted">Or add every session from a saved plan to this athlete\'s calendar. Pick the Monday that starts Week 1.</p>' +
+        '<form class="stack" id="tplf"><div class="grid2"><label>Template<select name="tpl"><option value="">Loading</option></select></label>' +
+        '<label>Week 1 starts (a Monday)<input type="date" name="start" required value="' + iso(mondayOf(new Date())) + '"></label></div><label class="check"><input type="checkbox" name="replace"> Replace this athlete\'s existing planned sessions from the start date onward</label><div id="tplmsg"></div><div><button class="btn" type="submit">Load plan</button></div></form>') +
+      '</div>' + bars +
       '<h2>Check-ins</h2>' + (checks.length ? checks.map(function (c) { return checkinHtml(c, cm, who); }).join('') : '<p class="empty">No check-ins yet.</p>') +
-      '<h2>Recent runs</h2>' + (logs.length ? logTable(logs, false, cm, who) : '<p class="empty">No runs logged yet.</p>'));
+      '<h2>VDOT and paces</h2><div class="jd-panel"><form class="jd-vdot" id="vdotf"><label>VDOT<input name="v" type="number" step="0.1" min="20" max="90" value="' + esc(a.vdot || '') + '"></label><button class="btn ghost" type="submit">Save VDOT</button><span id="vmsg" class="muted"></span></form>' + (a.vdot ? pacesHtml(Number(a.vdot)) : '') + '</div>' +
+      '<h2>Recent runs</h2>' + (logs.length ? '<ul class="jd-rows">' + logs.map(function (l) {
+        var ld = parseISO(l.log_date), bits = [pacePerKm(Number(l.distance_km), l.duration_sec), l.rpe ? 'RPE ' + l.rpe : ''].filter(Boolean);
+        return sessionRow({ key: 'r' + l.id, day: DOW[(ld.getDay() + 6) % 7], num: '', title: fmtDay(ld) + ', ' + kmText(Number(l.distance_km)) + ' km', tick: 'done', fixed: true, targets: bits, comments: (cm.log[l.id] || []).length,
+          warn: (l.niggle || 0) >= 4 ? 'Niggle ' + esc(l.niggle) : '',
+          detail: '<p class="jd-logged">' + esc(V.fmtTime(l.duration_sec)) + ' | ' + logSummary(l) + '</p>' + (l.notes ? '<p class="jd-desc">' + esc(l.notes) + '</p>' : '') + cmtHtml(cm.log[l.id], 'log', l.id, who) });
+      }).join('') + '</ul>' : '<p class="empty">No runs logged yet.</p>'),
+      titleBand({ back: '<button class="jd-back" id="back">Back to athletes</button>', kicker: (thisWeek ? 'This week' : 'Week of ' + fmtDay(ws)) + (a.vdot ? ' · VDOT ' + a.vdot : ''), title: a.full_name || a.email, sub: tally,
+        hero: kmText(sumKm(weekLogs, 'distance_km')), unit: planned ? 'of ' + kmText(planned) + ' km' : 'km', lane: laneHtml(sessions, paces) }));
+    bindRows();
+    app.querySelectorAll('[data-fold]').forEach(function (f) { f.ontoggle = function () { state.openRows['f' + f.dataset.fold] = f.open; }; });
+    $('#thisweek').onclick = function () { state.athleteWeek = mondayOf(new Date()); coachAthlete(); };
     bindComments(coachAthlete);
     $('#back').onclick = function () { state.athlete = null; coachAthletes(); };
     $('#prev').onclick = function () { state.athleteWeek = addDays(ws, -7); coachAthlete(); };
@@ -629,7 +649,7 @@
     if (!state.user) return renderAuth('login');
     if (!state.profile) { app.innerHTML = '<p class="loading">Loading</p>'; return; }
     if (state.profile.role === 'coach') {
-      if (state.tab === 'paces') { shell(COACH_TABS, calcView(null)); return bindCalc(); }
+      if (state.tab === 'paces') { shell(COACH_TABS, calcView(null, true), titleBand({ kicker: 'Coach', title: 'Paces', sub: 'From your VDOT table.' })); return bindCalc(); }
       if (state.tab === 'enquiries') return coachEnquiries();
       state.tab = 'athletes';
       return state.athlete ? coachAthlete() : coachAthletes();
