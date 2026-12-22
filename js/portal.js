@@ -27,9 +27,16 @@
     app.innerHTML = '<div class="auth"><h1>Portal not connected</h1><p>Add the Supabase project URL and anon key to <code>js/config.js</code>, then reload. Setup steps are in the README.</p></div>';
     return;
   }
+  // A reset link lands here with its result after the #. Read it before Supabase clears it.
+  var link = new URLSearchParams(location.hash.slice(1)), KEY = 'jd-new-password';
+  function remember(on) { try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch (x) {} }
+  function remembered() { try { return sessionStorage.getItem(KEY) === '1'; } catch (x) { return false; } }
+  if (link.get('type') === 'recovery') remember(true);   // survives a reload before the new password is saved
+  var linkError = !link.get('error') ? '' : /expired|invalid/i.test(link.get('error_code') + ' ' + link.get('error_description')) ? 'That link has expired or was already used. Enter your email to get a new one.' : link.get('error_description') || 'That link did not work. Enter your email to get a new one.';
+  if (linkError) window.history.replaceState(null, '', location.pathname + location.search);
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-  var state = { user: null, profile: null, tab: 'week', weekStart: mondayOf(new Date()), athlete: null, athleteWeek: mondayOf(new Date()), openRows: {} };
+  var state = { user: null, profile: null, tab: 'week', weekStart: mondayOf(new Date()), athlete: null, athleteWeek: mondayOf(new Date()), openRows: {}, newPassword: link.get('type') === 'recovery' || remembered() };
 
   /* ---------- auth ---------- */
   function renderAuth(mode, msg) {
@@ -62,6 +69,28 @@
       }
       res = await sb.auth.signInWithPassword({ email: email, password: pw });
       if (res.error) renderAuth('login', { text: 'Email or password is incorrect.' });
+    };
+  }
+
+  function finishPassword() { state.newPassword = false; remember(false); route(); }
+  function renderNewPassword() {
+    app.innerHTML = '<div class="auth"><h1>Set a new password</h1><p class="muted">Use at least 8 characters.</p><div id="pwmsg"></div><form class="stack" id="pwform">' +
+      '<label>Email<input type="email" name="email" autocomplete="username" readonly value="' + esc(state.user.email || '') + '"></label>' +
+      '<label>New password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>' +
+      '<label>New password again<input type="password" name="again" required minlength="8" autocomplete="new-password"></label>' +
+      '<button class="btn" type="submit">Save password</button></form><p class="switch"><button class="link" id="pwskip">Keep my current password</button></p></div>';
+    $('#pwskip').onclick = finishPassword;
+    $('#pwform').onsubmit = async function (e) {
+      e.preventDefault();
+      var f = e.target, btn = $('button', f);
+      function fail(t) { $('#pwmsg').innerHTML = '<p class="err" role="alert">' + esc(t) + '</p>'; btn.disabled = false; }
+      if (f.elements.password.value !== f.elements.again.value) return fail('The two passwords don\'t match.');
+      btn.disabled = true;
+      var r = await sb.auth.updateUser({ password: f.elements.password.value });
+      if (r.error) return fail(r.error.message);
+      remember(false);
+      app.innerHTML = '<div class="auth"><h1>Password saved</h1><p>Use it next time you log in.</p><button class="btn" id="pwgo">Go to the portal</button></div>';
+      $('#pwgo').onclick = finishPassword;
     };
   }
 
@@ -646,7 +675,11 @@
 
   /* ---------- routing ---------- */
   function route() {
-    if (!state.user) return renderAuth('login');
+    if (!state.user) {
+      var text = linkError; linkError = '';
+      return text ? renderAuth('reset', { text: text }) : renderAuth('login');
+    }
+    if (state.newPassword) { if (!$('#pwform') && !$('#pwgo')) renderNewPassword(); return; }
     if (!state.profile) { app.innerHTML = '<p class="loading">Loading</p>'; return; }
     if (state.profile.role === 'coach') {
       if (state.tab === 'paces') { shell(COACH_TABS, calcView(null, true), titleBand({ kicker: 'Coach', title: 'Paces', sub: 'From your VDOT table.' })); return bindCalc(); }
@@ -672,6 +705,11 @@
   var lastUid = null;
   sb.auth.onAuthStateChange(function (ev, session) {
     var uid = session ? session.user.id : null;
+    if (ev === 'SIGNED_OUT') { state.newPassword = false; remember(false); }
+    if (ev === 'PASSWORD_RECOVERY') {
+      state.newPassword = true; remember(true);
+      if (uid === lastUid) return route();
+    }
     if (ev === 'TOKEN_REFRESHED' || (uid === lastUid && ev !== 'SIGNED_OUT')) return;
     lastUid = uid; onSession(session);
   });
