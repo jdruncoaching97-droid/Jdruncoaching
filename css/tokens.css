@@ -13,6 +13,22 @@
   --serif: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
   --sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gutter: 16px;
+  /* JD Run Coaching design system: track look (Paper theme) */
+  --surface: #f4f1f0;
+  --on-maroon: #ffffff;
+  --on-maroon-soft: #f3d6d1;
+  --lane-line: #ffffff;
+  --focus: #7a0000;
+  --int-e: #e7d3cf;
+  --int-m: #c9a19b;
+  --int-t: #9b4a43;
+  --int-i: #7a0000;
+  --int-r: #241b1b;
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 40px;
+  --radius-0: 0px; --radius-1: 2px; --radius-pill: 999px;
+  --lane-line-width: 2px; --lane-height: 20px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

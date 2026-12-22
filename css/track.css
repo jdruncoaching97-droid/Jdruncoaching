@@ -1,0 +1,105 @@
+/* JD Run Coaching design system: track components (TrackBand, IntensityLane, SessionRow, WeekBars, Button).
+   Tokens are in tokens.css. Used by the athlete's week page only, for now. */
+.jd-pad{padding:var(--space-4)}
+.jd-serif{font-family:var(--font-serif);font-weight:500}
+.jd-band{background:var(--maroon);color:var(--on-maroon);padding:var(--space-6) var(--space-4);border-top:var(--lane-line-width) solid var(--lane-line);border-bottom:var(--lane-line-width) solid var(--lane-line)}
+.jd-band .jd-kicker{font-size:13px;font-weight:500;color:var(--on-maroon-soft);margin:0}
+.jd-band .jd-title{font-family:var(--font-serif);font-weight:500;font-size:40px;line-height:1.05;margin:4px 0 6px}
+.jd-band .jd-sub{font-size:15px;margin:0;color:var(--on-maroon)}
+.jd-band-row{display:flex;justify-content:space-between;gap:var(--space-6);align-items:flex-end;flex-wrap:wrap}
+.jd-hero{font-family:var(--font-serif);font-weight:500;font-size:64px;line-height:.95;font-variant-numeric:lining-nums tabular-nums}
+.jd-hero small{display:block;font:500 13px/1.35 var(--font-sans);color:var(--on-maroon-soft);margin-top:var(--space-1)}
+.jd-lane{display:flex;gap:2px;height:var(--lane-height);border-top:var(--lane-line-width) solid var(--rule);border-bottom:var(--lane-line-width) solid var(--rule);padding:3px 0;box-sizing:content-box}
+.jd-band .jd-lane{border-color:var(--lane-line)}
+.jd-lane i{display:block;height:100%}
+.jd-e{background:var(--int-e)}.jd-m{background:var(--int-m)}.jd-t{background:var(--int-t)}.jd-i{background:var(--int-i)}.jd-r{background:var(--int-r)}
+.jd-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-2);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.jd-legend span{display:inline-flex;align-items:center;gap:6px}
+.jd-legend s{display:inline-block;width:11px;height:11px;border-radius:var(--radius-1);text-decoration:none;outline:1px solid var(--rule)}
+.jd-band .jd-legend s{outline-color:var(--lane-line)}
+.jd-rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--rule)}
+.jd-row{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto;gap:var(--space-3);align-items:center;padding:10px var(--space-4);border-top:1px solid var(--rule);font-size:15px}
+.jd-row:first-child{border-top:0}
+.jd-row .jd-day{color:var(--ink-soft);font-weight:500}
+.jd-row.jd-today{background:var(--maroon-tint)}.jd-row.jd-today .jd-day{color:var(--ink);font-weight:600}
+.jd-row b{font-weight:600}
+.jd-row .jd-target{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right}
+.jd-tick{width:22px;height:22px;border:2px solid var(--ink-soft);display:grid;place-items:center;background:none;padding:0;cursor:pointer}
+.jd-tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.jd-bars{display:flex;align-items:flex-end;gap:5px;height:180px}
+.jd-bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.jd-bars .jd-plan{position:relative;border:1px solid var(--ink-soft);border-bottom:0;display:flex;flex-direction:column-reverse}
+.jd-bars .jd-now{color:var(--maroon);font-weight:600}.jd-bars .jd-now .jd-plan{border:2px solid var(--maroon);border-bottom:0}
+.jd-btn{font:600 15px/1 var(--font-sans);min-height:44px;padding:0 var(--space-6);border:2px solid var(--maroon);background:var(--maroon);color:var(--on-maroon);border-radius:var(--radius-0);cursor:pointer}
+.jd-btn:hover{background:var(--maroon-deep);border-color:var(--maroon-deep)}
+.jd-btn-ghost{background:transparent;color:var(--maroon)}.jd-btn-ghost:hover{background:var(--maroon-tint)}
+.jd-band .jd-btn{background:var(--on-maroon);color:var(--maroon);border-color:var(--on-maroon)}
+.jd-btn:focus-visible,.jd-tick:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.jd-band .jd-btn:focus-visible{outline-color:var(--on-maroon)}
+.jd-row-wrap{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center}
+
+/* ---- week page: how the components sit in the portal ---- */
+.jd-in{width:min(1080px,100%);margin-inline:auto}
+.jd-band{padding-inline:var(--space-4)}
+.jd-band h1{letter-spacing:-.01em}
+.jd-band-row{flex-wrap:nowrap;align-items:flex-start}
+.jd-lead{min-width:0;flex:1}
+.jd-band .jd-title{font-size:clamp(28px,7.6vw,40px);overflow-wrap:break-word}
+.jd-hero{flex:none;text-align:right}
+.jd-hero small{white-space:nowrap}
+.jd-act{margin-top:var(--space-4)}
+.jd-band .jd-lane{margin-top:var(--space-6)}
+.jd-band .jd-lane i{box-shadow:inset 0 0 0 1px var(--lane-line)} /* I is the band's own maroon, so segments need an edge */
+.jd-band .jd-unsure{margin-top:var(--space-2)}
+.wk h2{font-size:22px;line-height:1.2;margin:0}
+.wk{margin-top:var(--space-6)}
+.wk>h2{margin:var(--space-8) 0 var(--space-3)}
+.jd-weekhead{display:flex;flex-wrap:wrap;gap:var(--space-3);justify-content:space-between;align-items:center;margin-bottom:var(--space-3)}
+.jd-weeknav{display:flex;gap:var(--space-2)}
+.jd-weeknav .jd-btn{padding:0 var(--space-4)}
+.jd-btn[disabled]{opacity:.45;cursor:default}
+.jd-item{border-top:1px solid var(--rule)}
+.jd-item:first-child{border-top:0}
+.jd-row{padding-block:0;grid-template-columns:28px 34px minmax(0,1fr)}
+.jd-istoday{background:var(--maroon-tint)}
+.jd-day{line-height:1.25}
+.jd-day small{display:block;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.jd-tick{position:relative;font:600 14px/1 var(--font-sans);border-radius:0;color:var(--ink)}
+.jd-tick::before{content:"";position:absolute;inset:-13px}
+.jd-open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--space-3);align-items:center;width:100%;min-height:60px;padding:10px 0;border:0;background:none;font:400 15px/1.4 var(--font-sans);color:var(--ink);text-align:left}
+button.jd-open{cursor:pointer}
+button.jd-open:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.jd-open b{overflow-wrap:break-word}
+.jd-row .jd-target{grid-column:1;text-align:left;display:flex;flex-wrap:wrap;gap:0 var(--space-3)}
+.jd-more{grid-column:2;grid-row:1/span 2;font-size:13px;font-weight:500;color:var(--maroon);text-decoration:underline;text-underline-offset:3px}
+.jd-isopen .jd-more{text-decoration:none}
+.jd-quiet b{font-weight:400;color:var(--ink-soft)}
+.jd-detail{padding:0 var(--space-4) var(--space-4)}
+.jd-detail p{margin:0 0 var(--space-3);font-size:15px;overflow-wrap:anywhere}
+.jd-detail .jd-facts{font-size:13px;font-weight:500;color:var(--ink-soft);margin-bottom:var(--space-1)}
+.jd-detail .jd-desc{white-space:pre-wrap;max-width:68ch}
+.jd-detail .btn{min-height:44px;font:600 15px/1 var(--font-sans);background:transparent;color:var(--maroon);padding:0 var(--space-4)}
+.jd-detail .btn:hover{background:var(--maroon-tint)}
+.jd-istoday .cmt,.jd-istoday .btn:hover,.jd-istoday .jd-btn:hover{background:var(--paper)}
+.jd-detail .cform input{min-height:44px;font-size:16px}
+.jd-detail .cmt .muted{font-size:13px}
+.jd-panel{background:var(--paper);border:1px solid var(--rule);padding:var(--space-4)}
+.jd-panel p{margin:var(--space-3) 0 0;font-size:13px;max-width:75ch}
+.jd-bars{height:auto;gap:var(--space-2)}
+.jd-bars>div{height:auto;min-width:0;line-height:1.3}
+.jd-bars small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft);white-space:nowrap}
+.jd-num{margin-bottom:var(--space-1)}
+.jd-num b{font:500 22px/1.1 var(--font-serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.jd-now .jd-num b{color:var(--maroon)}
+.jd-when{border-top:1px solid var(--ink-soft);padding-top:var(--space-1);white-space:nowrap}
+.jd-bars .jd-plan i{display:block;flex:none}
+.jd-bars .jd-plan u{position:absolute;left:-1px;right:-1px;border-top:2px dashed var(--ink)}
+@media(min-width:720px){
+  .jd-band{padding-block:var(--space-8)}
+  .jd-bars{gap:var(--space-6)}
+  .jd-row{grid-template-columns:28px 44px minmax(0,1fr)}
+  .jd-open{grid-template-columns:minmax(0,1fr) auto 90px}
+  .jd-row .jd-target{grid-column:2;text-align:right;justify-content:flex-end}
+  .jd-more{grid-column:3;grid-row:1;text-align:right}
+  .jd-detail{padding-left:calc(16px + 28px + 44px + 24px)}
+}
