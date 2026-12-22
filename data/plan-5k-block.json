@@ -1,0 +1,1072 @@
+{
+ "name": "5K block, weeks 7 to 16 (starts 21 Dec 2026, race 28 Feb 2027)",
+ "weeks": 10,
+ "sessions": [
+  {
+   "day_offset": 2,
+   "type": "repetition",
+   "title": "Reps 5 x 400 m",
+   "km": 9.0,
+   "description": "15 min easy either side. 5 x 400 m at R pace, fast and relaxed, with full jog recoveries.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 5,
+     "steps": [
+      {
+       "k": "work",
+       "m": 400,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 400,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 4,
+   "type": "threshold",
+   "title": "Threshold 5 x 5 min",
+   "km": 10.5,
+   "description": "15 min easy either side. 5 x 5 min at T with 1 min rest. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 5,
+     "steps": [
+      {
+       "k": "work",
+       "min": 5,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 1,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 6,
+   "type": "long",
+   "title": "Long run 65 min",
+   "km": 11.5,
+   "description": "Stop at 11.5 km. All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 65,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 7,
+   "type": "easy",
+   "title": "Easy 50 min",
+   "km": 8.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 50,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 9,
+   "type": "repetition",
+   "title": "Reps 6 x 200 m",
+   "km": 7.5,
+   "description": "15 min easy either side. 6 x 200 m at R pace, fast and relaxed, with full jog recoveries.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 6,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 11,
+   "type": "easy",
+   "title": "Easy 45 min",
+   "km": 8.0,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 45,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 13,
+   "type": "long",
+   "title": "Long run 60 min",
+   "km": 10.5,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 60,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 14,
+   "type": "easy",
+   "title": "Easy 50 min",
+   "km": 8.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 50,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 16,
+   "type": "interval",
+   "title": "Intervals 4 x 800 m",
+   "km": 10.0,
+   "description": "15 min easy either side. 4 x 800 m at I pace with 2 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "m": 800
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 18,
+   "type": "threshold",
+   "title": "Threshold 2 x 10 min + 2 x 200 m",
+   "km": 10.5,
+   "description": "15 min easy either side. 2 x 10 min at T with 2 min rest, then 2 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "min": 10,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 20,
+   "type": "long",
+   "title": "Long run 80 min",
+   "km": 14.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 80,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 21,
+   "type": "easy",
+   "title": "Easy 50 min",
+   "km": 8.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 50,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 23,
+   "type": "interval",
+   "title": "Intervals 5 x 800 m",
+   "km": 11.0,
+   "description": "15 min easy either side. 5 x 800 m at I pace with 2 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 5,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "m": 800
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 25,
+   "type": "threshold",
+   "title": "Threshold 2 x 12 min + 2 x 200 m",
+   "km": 11.5,
+   "description": "15 min easy either side. 2 x 12 min at T with 3 min rest, then 2 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "min": 12,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 3,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 27,
+   "type": "long",
+   "title": "Long run 80 min",
+   "km": 14.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 80,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 28,
+   "type": "easy",
+   "title": "Easy 60 min",
+   "km": 10.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 60,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 30,
+   "type": "interval",
+   "title": "Intervals 4 x 1 km",
+   "km": 11.5,
+   "description": "15 min easy either side. 4 x 1 km at I pace with 3 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "km": 1
+      },
+      {
+       "k": "recover",
+       "min": 3,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 32,
+   "type": "threshold",
+   "title": "Threshold 20 min + 2 x 400 m",
+   "km": 11.5,
+   "description": "15 min easy either side. 20 min steady at T, then 2 x 400 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "k": "work",
+     "min": 20,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "m": 400,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 400,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 34,
+   "type": "long",
+   "title": "Long run 85 min",
+   "km": 15.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 85,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 35,
+   "type": "easy",
+   "title": "Easy run",
+   "km": null,
+   "description": "Easy, by feel. The plan sets no time. Under 148 bpm."
+  },
+  {
+   "day_offset": 37,
+   "type": "threshold",
+   "title": "Threshold 2 x 10 min + 2 x 200 m",
+   "km": 10.5,
+   "description": "15 min easy either side. 2 x 10 min at T with 2 min rest, then 2 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "min": 10,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 39,
+   "type": "easy",
+   "title": "Easy 45 min",
+   "km": 8.0,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 45,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 41,
+   "type": "race",
+   "title": "5K time trial",
+   "km": 7.5,
+   "description": "15 min easy and strides, then 5K all out. Write down the temperature. Update your VDOT from the result.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "k": "work",
+     "km": 5,
+     "name": "5K all out"
+    }
+   ]
+  },
+  {
+   "day_offset": 42,
+   "type": "easy",
+   "title": "Easy 45 min",
+   "km": 8.0,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 45,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 44,
+   "type": "threshold",
+   "title": "Threshold 6 x 5 min + 4 x 200 m",
+   "km": 13.5,
+   "description": "15 min easy either side. 6 x 5 min at T with 1 min rest, then 4 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 6,
+     "steps": [
+      {
+       "k": "work",
+       "min": 5,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 1,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 46,
+   "type": "interval",
+   "title": "Intervals 4 x 800 m",
+   "km": 10.0,
+   "description": "15 min easy either side. 4 x 800 m at I pace with 2 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "m": 800
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 48,
+   "type": "long",
+   "title": "Long run 80 min",
+   "km": 14.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 80,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 49,
+   "type": "easy",
+   "title": "Easy 60 min",
+   "km": 10.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 60,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 51,
+   "type": "threshold",
+   "title": "Threshold 15 + 10 min + 4 x 200 m",
+   "km": 12.5,
+   "description": "15 min easy either side. 15 min then 10 min at T with 3 min rest between, then 4 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "k": "work",
+     "min": 15,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 3,
+     "name": "Rest"
+    },
+    {
+     "k": "work",
+     "min": 10,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 53,
+   "type": "interval",
+   "title": "Intervals 4 x 1 km",
+   "km": 11.5,
+   "description": "15 min easy either side. 4 x 1 km at I pace with 3 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "km": 1
+      },
+      {
+       "k": "recover",
+       "min": 3,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 55,
+   "type": "long",
+   "title": "Long run 80 min",
+   "km": 14.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 80,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 56,
+   "type": "easy",
+   "title": "Easy 60 min",
+   "km": 10.5,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 60,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 58,
+   "type": "threshold",
+   "title": "Threshold 15 + 10 + 5 min + 4 x 200 m",
+   "km": 13.5,
+   "description": "15 min easy either side. 15, 10 and 5 min at T with 3 min then 2 min rest between, then 4 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "k": "work",
+     "min": 15,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 3,
+     "name": "Rest"
+    },
+    {
+     "k": "work",
+     "min": 10,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "name": "Rest"
+    },
+    {
+     "k": "work",
+     "min": 5,
+     "zone": "T"
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 60,
+   "type": "interval",
+   "title": "Intervals 6 x 800 m",
+   "km": 12.0,
+   "description": "15 min easy either side. 6 x 800 m at I pace with 2 min jog between.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 6,
+     "steps": [
+      {
+       "k": "work",
+       "zone": "I",
+       "m": 800
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 62,
+   "type": "long",
+   "title": "Long run 70 min",
+   "km": 12.0,
+   "description": "All easy. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 70,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 63,
+   "type": "easy",
+   "title": "Easy run",
+   "km": null,
+   "description": "Easy, by feel. The plan sets no time. Under 148 bpm."
+  },
+  {
+   "day_offset": 65,
+   "type": "threshold",
+   "title": "Threshold 2 x 7 min + 4 x 200 m",
+   "km": 10.0,
+   "description": "15 min easy either side. 2 x 7 min at T with 2 min rest, then 4 x 200 m at R. T effort is 165 to 171 bpm.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "rep": 2,
+     "steps": [
+      {
+       "k": "work",
+       "min": 7,
+       "zone": "T"
+      },
+      {
+       "k": "recover",
+       "min": 2,
+       "name": "Rest"
+      }
+     ]
+    },
+    {
+     "k": "recover",
+     "min": 2,
+     "zone": "E",
+     "name": "Easy jog"
+    },
+    {
+     "rep": 4,
+     "steps": [
+      {
+       "k": "work",
+       "m": 200,
+       "zone": "R"
+      },
+      {
+       "k": "recover",
+       "m": 200,
+       "zone": "E",
+       "name": "Jog"
+      }
+     ]
+    },
+    {
+     "k": "cooldown",
+     "min": 15,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 67,
+   "type": "easy",
+   "title": "Easy 35 min",
+   "km": 6.0,
+   "description": "Easy and conversational. Under 148 bpm.",
+   "steps": [
+    {
+     "k": "run",
+     "min": 35,
+     "zone": "E"
+    }
+   ]
+  },
+  {
+   "day_offset": 69,
+   "type": "race",
+   "title": "5K race",
+   "km": 7.5,
+   "description": "15 min easy and strides, then race. Goal: sub-20:00, 4:00/km.",
+   "steps": [
+    {
+     "k": "warmup",
+     "min": 15,
+     "zone": "E"
+    },
+    {
+     "k": "work",
+     "km": 5,
+     "name": "5K race"
+    }
+   ]
+  }
+ ]
+}
