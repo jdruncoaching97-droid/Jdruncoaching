@@ -7,7 +7,7 @@
   var TYPE_ZONE = { easy: 'E', long: 'E', threshold: 'T', interval: 'I', repetition: 'R' };
   function empty() { return { E: 0, M: 0, T: 0, I: 0, R: 0 }; }
   function secPerKm(z, p) {
-    return z === 'M' ? p.marathon : z === 'T' ? p.threshold : z === 'I' ? p.interval : z === 'R' ? p.repetition400 / 0.4 : (p.easyFast + p.easySlow) / 2;
+    return z === 'M' ? p.marathon : z === 'T' ? p.threshold : z === 'I' ? p.interval : z === 'R' ? p.repetition400 / 0.4 : p.easy;
   }
   function blockKm(b, z, p) {
     if (b.km != null) return Number(b.km);
@@ -77,9 +77,9 @@
     var hills = /\bhill/i.test(s.title || '') && base !== 'E';
     return list.map(function (b) {
       if (!paces || hills) return b.zone + ' effort';
-      if (b.zone === 'E') return 'E ' + V.fmtPace(paces.easyFast) + '–' + V.fmtPace(paces.easySlow) + '/km';
+      if (b.zone === 'E') return 'E ' + V.fmtPace(paces.easy) + '/km or slower';
       if (b.zone === 'R') {
-        var m = (b.step && b.step.m) || 400, sec = paces.repetition400 * m / 400;
+        var m = (b.step && b.step.m) || 400, sec = m === 200 ? paces.repetition200 : paces.repetition400 * m / 400;
         return 'R ' + (sec < 60 ? Math.round(sec) + ' s' : V.fmtPace(sec)) + ' per ' + m + ' m';
       }
       return b.zone + ' ' + V.fmtPace(secPerKm(b.zone, paces)) + '/km';
